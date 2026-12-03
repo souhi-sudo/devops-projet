@@ -1,0 +1,39 @@
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le code source
+        uses: actions/checkout@v4
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Verifier le code
+        run: npm run lint
+
+      - name: Executer les tests
+        run: npm test
+
+      - name: Creer l'archive
+        run: zip -r app.zip src package.json package-lock.json
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: app.zip
