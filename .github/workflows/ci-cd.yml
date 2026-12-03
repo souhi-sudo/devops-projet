@@ -8,8 +8,12 @@ on:
     branches: [main]
 
 jobs:
-  ci:
+    ci:
     runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [22, 24]
 
     steps:
       - name: Recuperer le code source
@@ -18,7 +22,7 @@ jobs:
       - name: Configurer Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: ${{ matrix.node-version }}
 
       - name: Installer les dependances
         run: npm ci
@@ -30,14 +34,16 @@ jobs:
         run: npm test
 
       - name: Creer l'archive
+        if: matrix.node-version == 24
         run: zip -r app.zip src package.json package-lock.json
 
       - name: Publier l'artefact
+        if: matrix.node-version == 24
         uses: actions/upload-artifact@v4
         with:
           name: app
           path: app.zip
-
+          
   deploy-staging:
     needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
