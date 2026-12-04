@@ -29,8 +29,8 @@ jobs:
       - name: Verifier le code
         run: npm run lint
 
-      - name: Executer les tests
-        run: npm test
+      - name: Executer les tests avec couverture
+        run: npm run test:coverage
 
       - name: Creer l'archive
         if: matrix.node-version == 24
