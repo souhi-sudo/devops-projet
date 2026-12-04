@@ -75,6 +75,20 @@ jobs:
           for i in $(seq 1 10); do
             if curl -fsS "http://localhost:$APP_PORT/health" && curl -fsS "http://localhost:$APP_PORT/" | grep -q "$GITHUB_SHA"; then
               echo "Staging OK - $GITHUB_SHA"
+
+              HTTP_CODE=$(curl -sS -o /tmp/smoke-task.json -w "%{http_code}" \
+                -X POST "http://localhost:$APP_PORT/tasks" \
+                -H "Content-Type: application/json" \
+                -d '{"title":"Smoke test staging"}')
+
+              cat /tmp/smoke-task.json
+              test "$HTTP_CODE" = "201"
+              echo "POST /tasks OK - HTTP 201"
+
+              curl -fsS "http://localhost:$APP_PORT/tasks/1" | grep -q "Smoke test staging"
+              echo "GET /tasks/1 OK"
+
+              echo "Test de fumee fonctionnel reussi"
               exit 0
             fi
             sleep 3
