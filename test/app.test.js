@@ -1,3 +1,4 @@
+
 const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert');
 const app = require('../src/app');
@@ -48,7 +49,12 @@ test('GET /tasks renvoie une liste vide au départ', async () => {
 test('POST /tasks crée une tâche', async () => {
   const res = await sendJson('POST', '/tasks', { title: 'Préparer la démo' });
   assert.strictEqual(res.status, 201);
-  assert.deepStrictEqual(await res.json(), { id: 1, title: 'Préparer la démo', done: false });
+  assert.deepStrictEqual(await res.json(), {
+    id: 1,
+    title: 'Préparer la démo',
+    done: false,
+    priority: 'normale',
+  });
 
   const list = await (await fetch(`${baseUrl}/tasks`)).json();
   assert.strictEqual(list.length, 1);
@@ -100,6 +106,8 @@ test('DELETE /tasks/:id renvoie 404 si la tâche n\'existe pas', async () => {
   const res = await fetch(`${baseUrl}/tasks/42`, { method: 'DELETE' });
   assert.strictEqual(res.status, 404);
 });
+
+// L1 - Filtrage des tâches
 test('GET /tasks?done=... filtre les tâches', async () => {
   await sendJson('POST', '/tasks', { title: 'A' });
   await sendJson('POST', '/tasks', { title: 'B' });
@@ -109,6 +117,8 @@ test('GET /tasks?done=... filtre les tâches', async () => {
   assert.deepStrictEqual(faites.map((task) => task.id), [1]);
   assert.deepStrictEqual(aFaire.map((task) => task.id), [2]);
 });
+
+// L2 - Statistiques
 test('GET /stats compte les tâches', async () => {
   await sendJson('POST', '/tasks', { title: 'A' });
   await sendJson('POST', '/tasks', { title: 'B' });
@@ -116,4 +126,30 @@ test('GET /stats compte les tâches', async () => {
   const res = await fetch(`${baseUrl}/stats`);
   assert.strictEqual(res.status, 200);
   assert.deepStrictEqual(await res.json(), { total: 2, done: 1, todo: 1 });
+});
+
+// L3 - Priorité des tâches
+test('POST /tasks accepte une priorite haute', async () => {
+  const res = await sendJson('POST', '/tasks', {
+    title: 'Tache urgente',
+    priority: 'haute',
+  });
+  assert.strictEqual(res.status, 201);
+  assert.strictEqual((await res.json()).priority, 'haute');
+});
+
+test('POST /tasks utilise la priorite normale par defaut', async () => {
+  const res = await sendJson('POST', '/tasks', {
+    title: 'Tache standard',
+  });
+  assert.strictEqual(res.status, 201);
+  assert.strictEqual((await res.json()).priority, 'normale');
+});
+
+test('POST /tasks refuse une priorite invalide', async () => {
+  const res = await sendJson('POST', '/tasks', {
+    title: 'Tache',
+    priority: 'invalide',
+  });
+  assert.strictEqual(res.status, 400);
 });

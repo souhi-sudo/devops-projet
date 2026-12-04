@@ -1,3 +1,4 @@
+
 const express = require('express');
 const tasks = require('./tasks');
 
@@ -24,7 +25,7 @@ app.get('/tasks', (req, res) => {
   res.json(result);
 });
 
-// F2 — Créer une tâche (priorité optionnelle : basse, normale ou haute)
+// F2 — Créer une tâche avec une priorité
 const PRIORITIES = ['basse', 'normale', 'haute'];
 
 app.post('/tasks', (req, res) => {
@@ -32,16 +33,16 @@ app.post('/tasks', (req, res) => {
   if (typeof title !== 'string' || title.trim() === '') {
     return res.status(400).json({ error: 'Le champ "title" est obligatoire.' });
   }
-  const priority = (req.body && req.body.priority) || 'normale';
+
+  const priority = req.body.priority === undefined
+    ? 'normale'
+    : req.body.priority;
+
   if (!PRIORITIES.includes(priority)) {
     return res.status(400).json({ error: 'La priorité doit valoir basse, normale ou haute.' });
   }
+
   return res.status(201).json(tasks.create(title.trim(), priority));
-});  const title = req.body && req.body.title;
-  if (typeof title !== 'string' || title.trim() === '') {
-    return res.status(400).json({ error: 'Le champ "title" est obligatoire.' });
-  }
-  return res.status(201).json(tasks.create(title.trim()));
 });
 
 // F3 — Lire une tâche
@@ -74,7 +75,8 @@ app.delete('/tasks/:id', (req, res) => {
   }
   return res.status(204).end();
 });
-// Statistiques
+
+// L2 — Statistiques
 app.get('/stats', (req, res) => {
   const all = tasks.list();
   const done = all.filter((task) => task.done).length;
