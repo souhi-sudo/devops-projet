@@ -136,6 +136,7 @@ jobs:
           exit 1
   release:
     needs: deploy-production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     permissions:
